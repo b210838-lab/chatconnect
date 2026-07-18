@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#FF6584" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#FF6584" stop-opacity="0.75"/>
+    </radialGradient>
+  </defs>
+  <circle cx="80" cy="80" r="74" fill="url(#g)" stroke="white" stroke-width="6"/>
+  <text x="80" y="108" font-size="80" text-anchor="middle">❤️</text>
+</svg>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ChatConnect &middot; Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+
+<div class="mobile-topbar">
+    <button id="adminHamburgerBtn" type="button" class="hamburger"><i class="fa-solid fa-bars"></i></button>
+    <span class="m-title">Admin Dashboard</span>
+    <button id="adminDarkToggleMobile" type="button" class="info-toggle"><i class="fa-solid fa-moon"></i></button>
+</div>
+
+<div id="adminSidebarBackdrop" class="sidebar-backdrop"></div>
+
+<div id="adminSidebar" class="admin-sidebar">
+
+    <div class="admin-brand">
+        <div class="admin-logo"><i class="fa-solid fa-comments"></i></div>
+        <div>
+            <h5>ChatConnect</h5>
+            <small>Admin Console</small>
+        </div>
+    </div>
+
+    <div class="admin-profile">
+        <div class="admin-profile-img-wrap" id="adminDpWrap" title="Change photo">
+            <img th:src="${user.profileImage}" id="adminProfileImg" class="admin-profile-img">
+            <div class="admin-profile-img-overlay"><i class="fa-solid fa-camera"></i></div>
+        </div>
+        <input id="adminDpInput" type="file" accept="image/*" hidden>
+        <div>
+            <strong th:text="${user.firstName + ' ' + user.lastName}"></strong>
+            <small th:text="${user.email}"></small>
+        </div>
+    </div>
+
+    <nav class="admin-nav">
+        <button type="button" class="admin-nav-btn active" data-section="overview"><i class="fa-solid fa-gauge-high"></i> Overview</button>
+        <button type="button" class="admin-nav-btn" data-section="users"><i class="fa-solid fa-users"></i> Users</button>
+        <button type="button" class="admin-nav-btn" data-section="groups"><i class="fa-solid fa-people-group"></i> Groups</button>
+        <button type="button" class="admin-nav-btn" data-section="reports"><i class="fa-solid fa-flag"></i> Reports <span id="reportsNavBadge" class="admin-nav-badge" style="display:none;">0</span></button>
+    </nav>
+
+    <div class="admin-sidebar-footer">
+        <button id="adminDarkToggle" type="button" class="admin-ghost-btn"><i class="fa-solid fa-moon"></i> Dark Mode</button>
+        <a href="/dashboard" class="admin-ghost-btn"><i class="fa-solid fa-arrow-left"></i> Back to Chat</a>
+        <a href="/logout" class="admin-ghost-btn danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+
+</div>
+
+<main class="admin-main">
+
+    <!-- ===================== OVERVIEW ===================== -->
+    <section id="section-overview" class="admin-section active">
+
+        <div class="admin-section-head">
+            <div>
+                <h2>Overview</h2>
+                <p>Live snapshot of everything happening on ChatConnect.</p>
+            </div>
+            <button type="button" class="admin-refresh-btn" onclick="AdminDashboard.refreshAll()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+        </div>
+
+        <div id="statsGrid" class="stats-grid">
+            <!-- stat cards injected by admin.js -->
+        </div>
+
+        <div class="admin-grid-2">
+            <div class="admin-card">
+                <h6><i class="fa-solid fa-chart-line"></i> Messages Today</h6>
+                <canvas id="messagesChart" height="180"></canvas>
+            </div>
+            <div class="admin-card">
+                <h6><i class="fa-solid fa-user-shield"></i> User Roles</h6>
+                <canvas id="rolesChart" height="180"></canvas>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h6><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h6>
+            <div id="activityFeed" class="activity-feed"></div>
+        </div>
+
+    </section>
+
+    <!-- ===================== USERS ===================== -->
+    <section id="section-users" class="admin-section">
+
+        <div class="admin-section-head">
+            <div>
+                <h2>Manage Users</h2>
+                <p>Enable, disable, promote, or demote any ChatConnect member.</p>
+            </div>
+            <input id="userSearchInput" class="admin-search" placeholder="Search by name or email...">
+        </div>
+
+        <div class="admin-card no-pad">
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Last Seen</th>
+                        <th>Joined</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ===================== GROUPS ===================== -->
+    <section id="section-groups" class="admin-section">
+
+        <div class="admin-section-head">
+            <div>
+                <h2>Manage Groups</h2>
+                <p>Every group conversation on the platform.</p>
+            </div>
+        </div>
+
+        <div class="admin-card no-pad">
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Group</th>
+                        <th>Created By</th>
+                        <th>Members</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="groupsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ===================== REPORTS ===================== -->
+    <section id="section-reports" class="admin-section">
+
+        <div class="admin-section-head">
+            <div>
+                <h2>Reported Users</h2>
+                <p>Reports submitted by members for review.</p>
+            </div>
+        </div>
+
+        <div class="admin-card no-pad">
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Reported User</th>
+                        <th>Reported By</th>
+                        <th>Reason</th>
+                        <th>Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="reportsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<div id="adminToast" class="admin-toast"></div>
+
+<div id="adminConfirmBackdrop" class="admin-confirm-backdrop">
+    <div class="admin-confirm-box">
+        <h5 id="adminConfirmTitle">Are you sure?</h5>
+        <p id="adminConfirmMessage"></p>
+        <div class="admin-confirm-actions">
+            <button id="adminConfirmCancel" type="button" class="admin-ghost-btn">Cancel</button>
+            <button id="adminConfirmOk" type="button" class="admin-danger-btn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script th:src="@{/js/admin.js}"></script>
+
+</body>
+</html>

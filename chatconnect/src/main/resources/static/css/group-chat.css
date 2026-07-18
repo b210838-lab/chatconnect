@@ -1,0 +1,546 @@
+/* ==========================================================================
+   GROUP CHAT — styled to match dashboard.css 1:1 (same variables, radii,
+   shadows) but under its own class names so nothing here can ever be
+   matched by the existing 1-to-1 chat's global querySelectorAll() calls.
+   ========================================================================== */
+
+/* ---------------- SIDEBAR TABS ---------------- */
+
+.sidebar-tabs{
+    display:flex;
+    gap:.4rem;
+    margin-bottom:.75rem;
+    background:rgba(108,92,231,0.07);
+    padding:.3rem;
+    border-radius:14px;
+}
+
+.sidebar-tab-btn{
+    flex:1;
+    border:none;
+    background:transparent;
+    padding:.5rem .6rem;
+    border-radius:10px;
+    font-weight:700;
+    font-size:.82rem;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .18s ease, color .18s ease;
+}
+
+.sidebar-tab-btn.active{
+    background:var(--glass-strong);
+    color:var(--primary);
+    box-shadow:var(--shadow-md);
+}
+
+/* ---------------- NEW GROUP BUTTON ---------------- */
+
+.new-group-btn{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    border:none;
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff;
+    font-weight:700;
+    font-size:.85rem;
+    padding:.65rem;
+    border-radius:14px;
+    margin-bottom:.75rem;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(108,92,231,0.28);
+    transition:transform .15s ease, box-shadow .15s ease;
+}
+
+.new-group-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 26px rgba(108,92,231,0.35); }
+
+/* ---------------- GROUP LIST ROW (mirrors .friend) ---------------- */
+
+#groupList{
+    flex:1;
+    overflow-y:auto;
+    padding-right:.25rem;
+}
+
+.group-row{
+    display:flex;
+    align-items:center;
+    gap:.75rem;
+    padding:.7rem .6rem;
+    border-radius:16px;
+    cursor:pointer;
+    position:relative;
+    margin-bottom:.3rem;
+    transition:background .18s ease, transform .18s ease;
+    animation:fadeSlideIn .35s ease both;
+}
+
+.group-row:hover{ background:rgba(108,92,231,0.08); }
+
+.group-row.active{
+    background:linear-gradient(135deg,rgba(108,92,231,0.16),rgba(23,217,196,0.12));
+    box-shadow:inset 0 0 0 1.5px rgba(108,92,231,0.25);
+}
+
+.group-row-img{
+    width:48px;height:48px;
+    border-radius:50%;
+    object-fit:cover;
+    flex-shrink:0;
+    background:linear-gradient(135deg,var(--teal),var(--primary));
+}
+
+.group-row-info{ flex:1; min-width:0; }
+
+.group-row-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:.5rem;
+}
+
+.group-row-top h6{
+    font-weight:700;
+    font-size:.92rem;
+    margin:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.group-row-meta{
+    color:var(--ink-soft);
+    font-size:.72rem;
+    white-space:nowrap;
+    flex-shrink:0;
+}
+
+.group-row-preview{
+    color:var(--ink-soft);
+    font-size:.8rem;
+    margin:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:210px;
+}
+
+.group-row .unread-badge{ position:absolute; top:10px; right:10px; }
+
+.group-empty-hint{
+    color:var(--ink-soft);
+    font-size:.82rem;
+    text-align:center;
+    padding:2rem 1rem;
+}
+
+/* ---------------- GROUP MAIN PANEL (mirrors .main) ---------------- */
+
+#groupMain{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    min-width:0;
+    background:transparent;
+}
+
+#groupMain .chat-header .friend-img{ width:44px;height:44px; }
+
+.group-header-sub{
+    color:var(--ink-soft);
+    font-size:.78rem;
+    cursor:pointer;
+}
+
+.group-header-sub:hover{ text-decoration:underline; }
+
+#groupMessages{
+    flex:1;
+    overflow-y:auto;
+    padding:1.5rem 2rem;
+    display:flex;
+    flex-direction:column;
+    gap:.35rem;
+    background-image:radial-gradient(rgba(108,92,231,0.05) 1px, transparent 1px);
+    background-size:22px 22px;
+}
+
+/* ---------------- GROUP MESSAGE BUBBLES ---------------- */
+
+.my-gmsg, .friend-gmsg{
+    max-width:60%;
+    padding:.6rem .85rem .45rem;
+    border-radius:18px;
+    position:relative;
+    animation:bubbleIn .28s ease both;
+    box-shadow:0 3px 10px rgba(35,20,90,0.06);
+}
+
+.my-gmsg{
+    align-self:flex-end;
+    background:var(--bubble-mine);
+    color:#fff;
+    border-bottom-right-radius:4px;
+}
+
+.friend-gmsg{
+    align-self:flex-start;
+    background:var(--bubble-theirs);
+    color:var(--ink);
+    border-bottom-left-radius:4px;
+}
+
+.gmsg-sender{
+    font-size:.74rem;
+    font-weight:700;
+    margin-bottom:.15rem;
+    color:var(--primary);
+}
+
+.my-gmsg .chat-file{ background:rgba(255,255,255,0.18); }
+.my-gmsg .quoted-reply{ background:rgba(255,255,255,0.16); border-left-color:#fff; }
+.my-gmsg .msg-meta i:not(.seen-tick){ color:rgba(255,255,255,0.8); }
+
+.friend-gmsg .msg-actions{ left:8px; right:auto; }
+.friend-gmsg .quick-react-popover{ left:8px; right:auto; }
+
+.my-gmsg:hover .msg-actions,
+.friend-gmsg:hover .msg-actions{ opacity:1; }
+
+.gmsg-seen{
+    font-size:.68rem;
+    opacity:.75;
+}
+
+/* ---------------- GROUP CHAT INPUT (mirrors .chat-input) ---------------- */
+
+#groupChatInputBar{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    padding:.9rem 1.5rem;
+    background:var(--glass);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-top:1px solid var(--glass-border);
+}
+
+#groupChatInputBar input.form-control{
+    border-radius:14px;
+    border:1px solid var(--glass-border);
+    background:var(--glass-strong);
+    padding:.6rem .9rem;
+}
+
+/* ---------------- GROUP INFO / MEMBERS MODAL ---------------- */
+
+.group-member-row{
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+    padding:.5rem .3rem;
+    border-radius:12px;
+}
+
+.group-member-row:hover{ background:rgba(108,92,231,0.06); }
+
+.group-member-row img{
+    width:38px;height:38px;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.group-member-row .gm-name{
+    flex:1;
+    font-weight:600;
+    font-size:.85rem;
+}
+
+.group-member-row .gm-admin-tag{
+    font-size:.66rem;
+    font-weight:700;
+    color:var(--primary);
+    background:rgba(108,92,231,0.12);
+    padding:.15rem .5rem;
+    border-radius:999px;
+    margin-right:.4rem;
+}
+
+.group-member-row .gm-action{
+    border:none;
+    background:rgba(255,101,132,0.12);
+    color:var(--coral);
+    font-size:.7rem;
+    font-weight:700;
+    padding:.3rem .55rem;
+    border-radius:8px;
+    cursor:pointer;
+    margin-left:.3rem;
+}
+
+.group-member-row .gm-action.promote{ background:rgba(108,92,231,0.12); color:var(--primary); }
+
+.group-modal-input{
+    width:100%;
+    border-radius:12px;
+    border:1px solid var(--glass-border);
+    background:var(--glass-strong);
+    padding:.6rem .8rem;
+    margin-bottom:.6rem;
+    font-size:.88rem;
+}
+
+.group-modal-textarea{
+    width:100%;
+    border-radius:12px;
+    border:1px solid var(--glass-border);
+    background:var(--glass-strong);
+    padding:.6rem .8rem;
+    margin-bottom:.6rem;
+    font-size:.85rem;
+    resize:vertical;
+    min-height:60px;
+}
+
+.member-picker{
+    max-height:260px;
+    overflow-y:auto;
+    margin-bottom:.8rem;
+}
+
+.member-picker-row{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    padding:.4rem .3rem;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.member-picker-row:hover{ background:rgba(108,92,231,0.06); }
+
+.member-picker-row img{ width:34px;height:34px;border-radius:50%;object-fit:cover; }
+
+.member-picker-row span{ flex:1; font-size:.85rem; font-weight:600; }
+
+.group-modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:.5rem;
+    margin-top:.5rem;
+}
+
+.group-modal-btn{
+    border:none;
+    padding:.55rem 1.1rem;
+    border-radius:12px;
+    font-weight:700;
+    font-size:.82rem;
+    cursor:pointer;
+}
+
+.group-modal-btn.primary{
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff;
+}
+
+.group-modal-btn.danger{
+    background:rgba(255,101,132,0.14);
+    color:var(--coral);
+}
+
+.group-modal-btn.ghost{
+    background:rgba(108,92,231,0.08);
+    color:var(--ink-soft);
+}
+
+/* ---------------- FLEX ORDER ----------------
+   #groupMain is appended later in body (after .right-panel) than .main is,
+   and body is a flex row, so pin explicit order to guarantee it still
+   renders in the "main chat" column, not after the right panel. */
+
+#sidebar{ order:0; }
+.main{ order:1; }
+#groupMain{ order:1; }
+.right-panel{ order:2; }
+
+/* dark theme follows the same body.dark toggle already used by dashboard.css */
+body.dark .group-row-top h6,
+body.dark .gm-name{ color:var(--ink); }
+
+@media (max-width: 860px){
+    #groupMain{ width:100%; }
+    #groupMain .chat-header{ padding:.75rem 1rem; }
+    #groupMessages{ padding:1rem; }
+    .my-gmsg,.friend-gmsg{ max-width:82%; }
+    #groupChatInputBar{ padding:.7rem 1rem 1rem; }
+    #groupEmojiPicker{ left:1rem; width:calc(100vw - 2rem); }
+}
+
+/* ---------------- RIGHT PANEL: MEDIA / FILES / LINKS ---------------- */
+
+#rpContent{ width:100%; }
+
+.rp-media-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:.5rem;
+}
+
+.rp-media-thumb{
+    aspect-ratio:1/1;
+    border-radius:12px;
+    overflow:hidden;
+    cursor:pointer;
+    background:rgba(108,92,231,0.08);
+    position:relative;
+}
+
+.rp-media-thumb > a:first-child{
+    display:block;
+    width:100%;
+    height:100%;
+}
+
+.rp-media-thumb img,.rp-media-thumb video{
+    width:100%;height:100%;
+    object-fit:cover;
+    transition:transform .2s ease;
+}
+
+.rp-media-thumb:hover img,.rp-media-thumb:hover video{ transform:scale(1.06); }
+
+.rp-media-download{
+    position:absolute;
+    bottom:.3rem;
+    right:.3rem;
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    background:rgba(0,0,0,0.55);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:.7rem;
+    text-decoration:none;
+    z-index:2;
+}
+
+.rp-file-row, .rp-link-row{
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+    padding:.6rem .5rem;
+    border-radius:12px;
+    text-decoration:none;
+    color:var(--ink);
+    transition:background .15s ease;
+}
+
+.rp-file-row:hover, .rp-link-row:hover{ background:rgba(108,92,231,0.07); }
+
+.rp-file-icon{
+    width:38px;height:38px;
+    border-radius:10px;
+    background:rgba(108,92,231,0.12);
+    color:var(--primary);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+}
+
+.rp-file-meta{ min-width:0; flex:1; }
+
+.rp-file-name{
+    font-weight:600;
+    font-size:.82rem;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.rp-file-sub{
+    font-size:.7rem;
+    color:var(--ink-soft);
+}
+
+.rp-link-text{
+    font-size:.76rem;
+    color:var(--ink-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+/* ---------------- CHAT WALLPAPERS ---------------- */
+/* Applied as a class on <body>; both message panels pick it up since the
+   preset only changes background-image, never layout. */
+
+body.wallpaper-teal .messages, body.wallpaper-teal #groupMessages{
+    background-image:radial-gradient(rgba(23,217,196,0.10) 1.5px, transparent 1.5px);
+    background-size:26px 26px;
+}
+
+body.wallpaper-sunset .messages, body.wallpaper-sunset #groupMessages{
+    background-image:
+        radial-gradient(800px 400px at 0% 0%, rgba(255,101,132,0.10), transparent 60%),
+        radial-gradient(800px 400px at 100% 100%, rgba(255,193,69,0.10), transparent 60%);
+    background-size:auto;
+}
+
+body.wallpaper-dots .messages, body.wallpaper-dots #groupMessages{
+    background-image:radial-gradient(rgba(108,92,231,0.14) 1px, transparent 1px);
+    background-size:14px 14px;
+}
+
+body.wallpaper-none .messages, body.wallpaper-none #groupMessages{
+    background-image:none;
+}
+
+/* ---------------- FONT SIZE ---------------- */
+
+body.font-small .chat-text, body.font-small .chat-caption{ font-size:.82rem; }
+body.font-medium .chat-text, body.font-medium .chat-caption{ font-size:.92rem; }
+body.font-large .chat-text, body.font-large .chat-caption{ font-size:1.06rem; }
+
+/* ---------------- RIGHT PANEL: BLOCK / REPORT ACTIONS ---------------- */
+
+.rp-actions{
+    display:flex;
+    gap:.5rem;
+    width:100%;
+    margin:.8rem 0 1.4rem;
+}
+
+.rp-action-btn{
+    flex:1;
+    border:none;
+    background:rgba(108,92,231,0.08);
+    color:var(--primary);
+    font-weight:700;
+    font-size:.78rem;
+    padding:.55rem;
+    border-radius:12px;
+    cursor:pointer;
+    transition:background .15s ease;
+}
+
+.rp-action-btn:hover{ background:rgba(108,92,231,0.16); }
+
+.rp-action-btn.danger{
+    background:rgba(255,101,132,0.12);
+    color:var(--coral);
+}
+
+.rp-action-btn.danger:hover{ background:rgba(255,101,132,0.2); }
+
+.rp-action-btn.blocked{
+    background:var(--coral);
+    color:#fff;
+}

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ChatConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/group-chat.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+
+<div class="mobile-topbar">
+    <button id="hamburgerBtn" type="button" class="hamburger"><i class="fa-solid fa-bars"></i></button>
+    <span class="m-title">ChatConnect</span>
+    <button id="infoToggleMobile" type="button" class="info-toggle"><i class="fa-solid fa-circle-info"></i></button>
+</div>
+
+<div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+<div id="sidebar" class="sidebar">
+
+    <div class="profile">
+        <img th:src="${user.profileImage}" class="profile-img">
+        <h5 th:text="${user.firstName + ' ' + user.lastName}"></h5>
+        <p th:text="${user.email}"></p>
+        <a th:if="${user.role != null and user.role.name == 'ADMIN'}" href="/admin/dashboard" class="btn btn-outline-primary w-100 mb-2"><i class="fa-solid fa-user-shield"></i> Admin Console</a>
+        <a href="/settings" class="btn btn-outline-success w-100 mb-2"><i class="fa-solid fa-gear"></i> Settings</a>
+        <a href="/logout" class="btn btn-danger w-100">Logout</a>
+        <button id="darkToggle" type="button" class="btn btn-outline-secondary w-100 mt-2"><i class="fa-solid fa-moon"></i> Dark Mode</button>
+    </div>
+
+    <hr>
+
+    <div class="sidebar-tabs">
+        <button id="tabChatsBtn" type="button" class="sidebar-tab-btn active">Chats</button>
+        <button id="tabGroupsBtn" type="button" class="sidebar-tab-btn">Groups</button>
+    </div>
+
+    <div id="chatsTabPane">
+
+        <input id="search" class="form-control mb-3" placeholder="Search Friends...">
+
+        <div id="chatList">
+            <div class="friend" th:each="friend : ${users}" th:data-id="${friend.id}"
+                 th:data-name="${friend.firstName+' '+friend.lastName}" th:data-image="${friend.profileImage}"
+                 th:data-online="${friend.online}">
+                <img th:src="${friend.profileImage}" class="friend-img">
+                <div class="friend-info">
+                    <div class="friend-info-top">
+                        <h6 th:text="${friend.firstName+' '+friend.lastName}"></h6>
+                        <small th:id="'status-'+${friend.id}" class="friend-status"
+                               th:text="${friend.online ? '🟢 Online' : '⚫ Offline'}"></small>
+                    </div>
+                    <p th:id="'preview-'+${friend.id}" class="friend-preview">Say hi 👋</p>
+                </div>
+                <span th:id="'badge-'+${friend.id}" class="unread-badge" style="display:none;">0</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="groupsTabPane" style="display:none;">
+
+        <button id="newGroupBtn" type="button" class="new-group-btn">
+            <i class="fa-solid fa-users"></i> New Group
+        </button>
+
+        <input id="groupSearch" class="form-control mb-3" placeholder="Search Groups...">
+
+        <div id="groupList"></div>
+
+    </div>
+
+</div>
+
+<div class="main">
+
+    <div class="chat-header">
+        <div id="chatHeaderProfile" class="chat-header-profile" title="View contact info">
+            <img id="chatProfile" src="https://i.pravatar.cc/100" class="friend-img">
+            <div>
+                <h5 id="chatName">Select User</h5>
+                <small id="chatStatus">Offline</small>
+                <br>
+                <small id="typing" style="color:green;font-weight:bold;"></small>
+            </div>
+        </div>
+        <button id="msgSearchToggle" type="button" class="info-btn" title="Search in chat"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button id="infoToggle" type="button" class="info-btn" title="Contact info"><i class="fa-solid fa-circle-info"></i></button>
+    </div>
+
+    <div id="msgSearchBar" class="msg-search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="msgSearchInput" type="text" placeholder="Search in this conversation...">
+        <span id="msgSearchCount" class="msg-search-results"></span>
+        <button id="msgSearchClose" type="button" class="reply-bar-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div id="messages" class="messages"></div>
+
+    <div id="replyBar" class="reply-bar" style="display:none;">
+        <div class="reply-bar-content">
+            <div class="reply-bar-sender" id="replyBarSender"></div>
+            <div class="reply-bar-text" id="replyBarText"></div>
+        </div>
+        <button id="cancelReply" type="button" class="reply-bar-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div id="emojiPicker" class="emoji-picker" style="display:none;"></div>
+
+    <div class="chat-input">
+        <button id="emojiBtn" class="btn btn-light attach-btn" type="button" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+        <button id="stickerBtn" class="btn btn-light attach-btn" type="button" title="Stickers &amp; GIFs"><i class="fa-regular fa-images"></i></button>
+        <button id="attachBtn" class="btn btn-light attach-btn" type="button" title="Attach file"><i class="fa-solid fa-paperclip"></i></button>
+        <input id="fileInput" type="file" hidden>
+        <button id="snapBtn" class="btn btn-light attach-btn" type="button" title="Send a Snap (view once)"><i class="fa-solid fa-camera-retro"></i></button>
+        <input id="snapFileInput" type="file" accept="image/*" capture="environment" hidden>
+        <input id="messageInput" class="form-control" placeholder="Type a message...">
+        <button id="micBtn" class="btn btn-light attach-btn" type="button" title="Record voice message"><i class="fa-solid fa-microphone"></i></button>
+        <button id="sendBtn" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+
+</div>
+
+<div id="rightPanel" class="right-panel">
+    <button id="rpClose" type="button" class="rp-close"><i class="fa-solid fa-xmark"></i></button>
+    <img id="rpAvatar" src="https://i.pravatar.cc/150" class="rp-avatar">
+    <h6 id="rpName">Select a conversation</h6>
+    <div id="rpSub" class="rp-sub">&nbsp;</div>
+    <div id="rpActions" class="rp-actions">
+        <button id="rpBlockBtn" type="button" class="rp-action-btn danger"><i class="fa-solid fa-ban"></i> Block</button>
+        <button id="rpReportBtn" type="button" class="rp-action-btn"><i class="fa-solid fa-flag"></i> Report</button>
+    </div>
+    <div class="rp-tabs">
+        <button type="button" class="active" data-tab="media">Media</button>
+        <button type="button" data-tab="files">Files</button>
+        <button type="button" data-tab="links">Links</button>
+    </div>
+    <div id="rpContent">
+        <div class="rp-empty">
+            <i class="fa-regular fa-images"></i>
+            <span>Shared photos, files and links from this conversation will show up here.</span>
+        </div>
+    </div>
+</div>
+
+<div id="uploadToast" class="upload-toast" style="display:none;">Sending file...</div>
+<div id="recordingToast" class="upload-toast recording-toast" style="display:none;">
+    🔴 Recording... <span id="recordTimer">0:00</span> (click mic again to stop)
+</div>
+
+<div id="forwardModalBackdrop" class="forward-modal-backdrop">
+    <div class="forward-modal">
+        <h4>Forward message to...</h4>
+        <div id="forwardTargetList"></div>
+    </div>
+</div>
+
+<div id="groupMain" class="chat-panel" style="display:none;">
+
+    <div class="chat-header">
+        <img id="groupChatAvatar" src="https://i.pravatar.cc/100" class="friend-img">
+        <div>
+            <h5 id="groupChatName">Select a group</h5>
+            <small id="groupChatSub" class="group-header-sub">Tap for group info</small>
+            <br>
+            <small id="groupTyping" style="color:green;font-weight:bold;"></small>
+        </div>
+        <button id="groupInfoToggle" type="button" class="info-btn" title="Group info"><i class="fa-solid fa-circle-info"></i></button>
+    </div>
+
+    <div id="groupMessages" class="messages"></div>
+
+    <div id="groupReplyBar" class="reply-bar" style="display:none;">
+        <div class="reply-bar-content">
+            <div class="reply-bar-sender" id="groupReplyBarSender"></div>
+            <div class="reply-bar-text" id="groupReplyBarText"></div>
+        </div>
+        <button id="groupCancelReply" type="button" class="reply-bar-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div id="groupEmojiPicker" class="emoji-picker" style="display:none;"></div>
+
+    <div id="groupChatInputBar">
+        <button id="groupEmojiBtn" class="btn btn-light attach-btn" type="button" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+        <button id="groupStickerBtn" class="btn btn-light attach-btn" type="button" title="Stickers &amp; GIFs"><i class="fa-regular fa-images"></i></button>
+        <button id="groupAttachBtn" class="btn btn-light attach-btn" type="button" title="Attach file"><i class="fa-solid fa-paperclip"></i></button>
+        <input id="groupFileInput" type="file" hidden>
+        <input id="groupMessageInput" class="form-control" placeholder="Message the group...">
+        <button id="groupSendBtn" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+
+</div>
+
+<div id="createGroupModalBackdrop" class="forward-modal-backdrop">
+    <div class="forward-modal">
+        <h4>Create a new group</h4>
+        <input id="newGroupName" class="group-modal-input" placeholder="Group name" maxlength="100">
+        <textarea id="newGroupDesc" class="group-modal-textarea" placeholder="Description (optional)" maxlength="500"></textarea>
+        <div id="newGroupMemberPicker" class="member-picker"></div>
+        <div class="group-modal-actions">
+            <button id="cancelCreateGroup" type="button" class="group-modal-btn ghost">Cancel</button>
+            <button id="confirmCreateGroup" type="button" class="group-modal-btn primary">Create Group</button>
+        </div>
+    </div>
+</div>
+
+<div id="groupInfoModalBackdrop" class="forward-modal-backdrop">
+    <div class="forward-modal">
+
+        <div id="groupInfoMainView">
+            <h4>Group info</h4>
+            <img id="groupInfoAvatar" src="https://i.pravatar.cc/150" class="friend-img" style="width:64px;height:64px;margin-bottom:.6rem;cursor:pointer;" title="Change group photo (admin only)">
+            <input id="groupInfoImageInput" type="file" accept="image/*" hidden>
+            <input id="groupInfoNameInput" class="group-modal-input" maxlength="100">
+            <textarea id="groupInfoDescInput" class="group-modal-textarea" placeholder="Group description" maxlength="500"></textarea>
+            <div class="group-modal-actions">
+                <button id="saveGroupInfoBtn" type="button" class="group-modal-btn primary">Save changes</button>
+            </div>
+            <hr>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <strong style="font-size:.85rem;">Members</strong>
+                <button id="openAddMembersBtn" type="button" class="group-modal-btn ghost">+ Add</button>
+            </div>
+            <div id="groupInfoMembersList" style="max-height:220px;overflow-y:auto;margin:.5rem 0;"></div>
+            <div class="group-modal-actions">
+                <button id="leaveGroupBtn" type="button" class="group-modal-btn danger">Leave group</button>
+                <button id="deleteGroupBtn" type="button" class="group-modal-btn danger" style="display:none;">Delete group</button>
+            </div>
+        </div>
+
+        <div id="groupInfoAddMembersView" style="display:none;">
+            <h4>Add members</h4>
+            <div id="addMembersPicker" class="member-picker"></div>
+            <div class="group-modal-actions">
+                <button id="cancelAddMembers" type="button" class="group-modal-btn ghost">Back</button>
+                <button id="confirmAddMembers" type="button" class="group-modal-btn primary">Add selected</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+<script th:src="@{/js/group-chat.js}"></script>
+
+</body>
+</html>
